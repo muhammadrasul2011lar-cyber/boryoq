@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dars Davomati 3in1</title>
+<style>
+body {
+  margin:0; padding:0; font-family:Arial,sans-serif; background:#f3f3f3;
+  overflow-x:hidden; position:relative;
+}
+
+/* Login sahifa */
+#loginPage {
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  height:100vh; text-align:center; padding:20px; animation:fadeIn 1s ease;
+}
+#passwordInput {
+  width:300px; padding:12px; margin-bottom:15px; border:2px solid #008cff;
+  border-radius:10px; font-size:18px;
+}
+#enterBtn {
+  padding:12px 25px; font-size:18px; border:none; cursor:pointer;
+  border-radius:10px; background:#008cff; color:white; transition:.3s;
+}
+#enterBtn:hover {transform:scale(1.08);}
+
+/* Main sahifa */
+#mainPage {
+  display:none; flex-direction:column; align-items:center; padding:15px; width:100%;
+}
+h2{text-align:center;margin-top:10px;}
+#date{text-align:center;font-size:18px;margin-bottom:15px;font-weight:bold;}
+.container{
+  max-width:1200px; margin:auto; display:flex; flex-direction:column; gap:10px;
+}
+
+/* Student elementlari */
+.student {
+  background:white; padding:15px; border-radius:12px; width:90%; 
+  display:flex; justify-content:space-between; align-items:center;
+  opacity:0; transform:translateX(-100%);
+  box-shadow:0 4px 12px rgba(0,0,255,0.3);
+  transition:all 0.8s cubic-bezier(0.68,-0.55,0.27,1.55); margin:0 auto;
+}
+.student.show{opacity:1;transform:translateX(0);}
+.student.expand{transition:all 2s ease;width:90%;box-shadow:0 8px 30px rgba(0,0,255,0.6);}
+.student span{font-weight:bold;text-transform:capitalize;font-size:16px;}
+.btn {
+  padding:5px 12px; border:none; color:white; border-radius:8px;
+  cursor:pointer; transition:.25s; font-weight:bold; margin-left:auto;
+}
+.yok{background:#e64545;}
+.bor{background:#2ecc71;}
+.btn:active{transform:scale(0.95);}
+
+#prepareBtn {
+  width:90%; max-width:600px; padding:15px; font-size:18px;
+  margin-top:20px; border:none; border-radius:12px; background:#008cff;
+  color:white; font-weight:bold; cursor:pointer;
+}
+
+/* Result box */
+#resultBox {
+  display:none; background:white; padding:15px; border-radius:12px;
+  margin-top:20px; box-shadow:0 4px 20px rgba(0,0,255,0.4);
+  width:90%; max-width:600px; position:relative; overflow:hidden; margin:0 auto;
+  transform: scale(0.8); opacity:0; transition: all 0.8s ease;
+}
+#resultBox.show {
+  transform: scale(1); opacity:1;
+}
+
+#liveDate{text-align:center;font-weight:bold;margin-bottom:10px;}
+#resultText{white-space:pre-line;font-weight:bold;position:relative;z-index:2;}
+#copyBtn{
+  margin-top:15px; width:100%; padding:12px; border:none; border-radius:12px;
+  background:#4caf50; color:white; font-size:16px; font-weight:bold; cursor:pointer;
+  z-index:2; position:relative;
+}
+.result-bg{
+  position:absolute; top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,255,0.05); pointer-events:none;
+  animation:floatShuv 3s linear infinite;
+}
+@keyframes floatShuv{
+  0%{transform:translateX(0) translateY(0);}
+  25%{transform:translateX(15px) translateY(-10px);}
+  50%{transform:translateX(-10px) translateY(10px);}
+  75%{transform:translateX(5px) translateY(-5px);}
+  100%{transform:translateX(0) translateY(0);}
+}
+
+/* Desktop fabric layout */
+@media(min-width:992px){
+  .container{
+    flex-direction:row; flex-wrap:wrap; justify-content:flex-start; gap:20px;
+  }
+  .student, #resultBox{
+    width:48%; /* 2 kolonkali grid */
+    max-width:none;
+  }
+  #prepareBtn{width:48%;}
+}
+
+/* Mobil kichik ekran */
+@media(max-width:768px){
+  .student, #prepareBtn, #resultBox{
+    width:90%; margin:0 auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Login sahifa -->
+<div id="loginPage">
+  <h2>Dars Davomati 3in1</h2>
+  <input id="passwordInput" type="password" placeholder="Parolni kiriting">
+  <button id="enterBtn">Kirish</button>
+</div>
+
+<!-- Main sahifa -->
+<div id="mainPage">
+  <h2>Aziz ota-onalar bugun</h2>
+  <div id="date"></div>
+  <div class="container" id="list"></div>
+  <button id="prepareBtn">Tayyorlash</button>
+  <div id="resultBox">
+    <div class="result-bg"></div>
+    <div id="liveDate"></div>
+    <div id="resultText"></div>
+    <button id="copyBtn">Nusxa olish</button>
+  </div>
+</div>
+
+<script>
+// Parol
+const loginPage  = document.getElementById('loginPage');
+const mainPage   = document.getElementById('mainPage');
+const pwdInp     = document.getElementById('passwordInput');
+const enterBtn   = document.getElementById('enterBtn');
+enterBtn.onclick = checkPassword;
+pwdInp.addEventListener('keydown', e => { if(e.key==='Enter') checkPassword(); });
+
+function checkPassword(){
+  if(pwdInp.value.trim()==='8-V'){
+    loginPage.style.display='none';
+    mainPage.style.display='flex';
+    renderListWithAnimation();
+  } else alert('Parol xato!');
+}
+
+// Students
+let students = ["Abduhalilova Shukrona","Abdurahimova Zulayho","Ahmadjonov Abdulloh","Ahmadzulunov Abdunazar",
+"Alixonova Muqaddasxon","Ashurboyev Saydjalol","Bahodirjonova Sojida","Ibragimova Shoxsanam",
+"Ma'rufjonov Nabijon","Madaminxojayeva Munisa","Muxtorjonova Oydinoy","Nizomov Muhammadaziz",
+"Odiljonov Ubaydulloh","O'ktamova Shirinoy","Qobiljonova Mohlaroy","Qodirjonov Muhammadali",
+"Qosimov Muhammadrasul","Rafuqjonov Abdurahmon","Rafuqjonov Abdulboriy","Sobirov Muhammadsodiq",
+"Tolqinboyev Abdulloh","Tolqinboyeva Oisha","Ubaydullayev Muhammadyusuf","Yoqubjonov Mominjon",
+"Ziyohiddinova Oisha"];
+students.sort();
+
+// Sana
+function format(n){return n<10?'0'+n:n;}
+function updateLiveDate(){
+  const d=new Date();
+  document.getElementById('date').textContent=`Bugun ${format(d.getDate())}/${format(d.getMonth()+1)}/${d.getFullYear()} ${format(d.getHours())}:${format(d.getMinutes())}`;
+  document.getElementById('liveDate').textContent=`Bugun ${format(d.getDate())}/${format(d.getMonth()+1)}/${d.getFullYear()} ${format(d.getHours())}:${format(d.getMinutes())}`;
+}
+updateLiveDate();
+setInterval(updateLiveDate,1000);
+
+// Students animatsiya bilan
+function renderListWithAnimation(){
+  const list=document.getElementById('list');
+  list.innerHTML='';
+  const totalTime = 3000;
+  const interval = totalTime / students.length;
+  students.forEach((name,idx)=>{
+    const div=document.createElement('div'); div.className='student';
+    const span=document.createElement('span'); span.textContent=`${idx+1}. ${name}`;
+    const btn=document.createElement('button'); btn.className='btn yok'; btn.textContent="Yo'q";
+    btn.onclick=()=>{ btn.textContent = btn.textContent==="Yo'q" ? "Bor" : "Yo'q"; btn.className=btn.textContent==="Bor"?"btn bor":"btn yok"; }
+    div.appendChild(span); div.appendChild(btn);
+    list.appendChild(div);
+    setTimeout(()=>div.classList.add('show'), interval*idx);
+  });
+
+  setTimeout(()=>{
+    document.querySelectorAll('.student').forEach(div=>div.classList.add('expand'));
+  }, totalTime);
+}
+
+// Tayyorlash va malumotnoma
+document.getElementById('prepareBtn').onclick=()=>{
+  let y=[],b=[];
+  document.querySelectorAll('.student').forEach(div=>{
+    const name = div.querySelector('span').textContent.split('. ')[1];
+    const btn = div.querySelector('button').textContent;
+    btn==="Bor"?b.push(name):y.push(name);
+  });
+  const res=document.getElementById('resultText');
+  res.innerHTML='';
+  if(y.length) res.innerHTML+=`<div style="color:red">Darsda yo'q o'quvchilar:<br>${y.join('<br>')}</div><br>`;
+  if(b.length) res.innerHTML+=`<div style="color:green">Darsda bor o'quvchilar:<br>${b.join('<br>')}</div><br>`;
+  res.innerHTML+=`<div>Kelganlarning ota-onasiga raxmat! 🙏</div>`;
+  
+  const box=document.getElementById('resultBox');
+  box.style.display='block';
+  box.classList.remove('show');
+  
+  // kichik boshlash
+  box.style.transform = 'scale(0.8)';
+  box.style.opacity = '0';
+  
+  // keyin silliq kengayish
+  setTimeout(()=>{
+    box.classList.add('show');
+    box.scrollIntoView({behavior:'smooth',block:'start'});
+  }, 50);
+};
+
+// Nusxa olish
+document.getElementById('copyBtn').onclick=()=>{
+  const txt=document.getElementById('resultBox').innerText;
+  navigator.clipboard.writeText(txt).then(()=>alert('Nusxa olindi!'));
+};
+</script>
+</body>
+</html>
